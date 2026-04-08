@@ -1,0 +1,30 @@
+[package]
+name = "rustre_backend"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+actix-web = "4"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process"] }
+sqlx = { version = "0.7", features = ["postgres", "runtime-tokio-native-tls", "uuid", "chrono"] }
+hyper = { version = "0.14", features = ["server", "tcp"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dotenvy = "0.15"
+uuid = { version = "1", features = ["serde", "v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["fmt", "env-filter"] }
+anyhow = "1.0"
+actix-cors = "0.6"
+reqwest = { version = "0.11", default-features = false, features = ["rustls-tls", "stream"] }
+futures-util = "0.3"
+
+[profile.release]
+# Optimize for smaller memory footprint during compilation
+opt-level = 2
+lto = false
+codegen-units = 256
+strip = true
+
+

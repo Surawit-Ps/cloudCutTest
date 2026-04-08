@@ -1,0 +1,31 @@
+# Rust Build
+backend/target/
+*.rlib
+*.so
+*.dylib
+*.o
+
+# Node
+frontend/*/node_modules/
+frontend/**/dist/
+frontend/**/.next/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Exports (large video files)
+exports/
+backend/exports/

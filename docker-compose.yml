@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: rustre_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "0807"
+      POSTGRES_DB: postgres
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/sql:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rustre_network
+
+  # Backend Rust Application
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: rustre_backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://postgres:0807@postgres:5432/postgres
+      FFMPEG_PATH: ffmpeg
+      EXPORT_WORKER_ENABLED: "1"
+      EXPORT_WORKER_POLL_MS: "1000"
+      PORT: 3000
+      RUST_LOG: info
+    ports:
+      - "3000:3000"
+    networks:
+      - rustre_network
+    restart: unless-stopped
+
+  # Frontend React Application
+  frontend:
+    build:
+      context: ./frontend/cloudcut
+      dockerfile: Dockerfile
+    container_name: rustre_frontend
+    depends_on:
+      - backend
+    environment:
+      VITE_API_URL: http://backend:3000
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/cloudcut:/app
+      - /app/node_modules
+    networks:
+      - rustre_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  rustre_network:
+    driver: bridge
